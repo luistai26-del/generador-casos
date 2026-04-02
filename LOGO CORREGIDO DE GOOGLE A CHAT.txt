@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Casos - Arte Odontológico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+
+<input type="file" id="mainImageInput">
+<input type="file" id="logoImageInput">
+<input type="range" id="logoScale" min="8" max="40" value="18">
+
+<canvas id="outputCanvas"></canvas>
+<button id="downloadBtn">Descargar</button>
+
+<script>
+const mainInput = document.getElementById('mainImageInput');
+const logoInput = document.getElementById('logoImageInput');
+const logoScale = document.getElementById('logoScale');
+const canvas = document.getElementById('outputCanvas');
+const ctx = canvas.getContext('2d');
+
+let mainImg = null;
+let logoImg = null;
+
+function updateCanvas() {
+    if (!mainImg) return;
+
+    canvas.width = mainImg.naturalWidth;
+    canvas.height = mainImg.naturalHeight;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(mainImg, 0, 0);
+
+    if (logoImg) {
+        const scale = logoScale.value / 100;
+        const logoWidth = canvas.width * scale;
+        const logoHeight = (logoImg.naturalHeight * logoWidth) / logoImg.naturalWidth;
+
+        const margin = canvas.width * 0.03;
+        const x = canvas.width - logoWidth - margin;
+        const y = canvas.height - logoHeight - margin;
+
+        // ✔ MARCA DE AGUA APLICADA
+        ctx.globalAlpha = 0.25;
+        ctx.drawImage(logoImg, x, y, logoWidth, logoHeight);
+        ctx.globalAlpha = 1;
+    }
+}
+
+function readFile(file, callback) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => callback(img);
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+mainInput.onchange = (e) => {
+    if(e.target.files[0]) readFile(e.target.files[0], (img) => {
+        mainImg = img;
+        updateCanvas();
+    });
+};
+
+logoInput.onchange = (e) => {
+    if(e.target.files[0]) readFile(e.target.files[0], (img) => {
+        logoImg = img;
+        updateCanvas();
+    });
+};
+
+logoScale.oninput = updateCanvas;
+
+</script>
+
+</body>
+</html>
